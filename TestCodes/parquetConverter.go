@@ -13,20 +13,18 @@ import (
 )
 
 type Row struct {
-	// Define your table schema here (adjust based on your SQLite table)
 	ID         int64   `parquet:"name=id, type=INT64"`
-	DateColumn string  `parquet:"name=date_column, type=UTF8"`
+	DateColumn string  `parquet:"name=date_column, type=BYTE_ARRAY, convertedtype=UTF8, encoding=PLAIN_DICTIONARY"`
 	Value      float64 `parquet:"name=value, type=DOUBLE"`
-	// Add more fields as needed
 }
 
 func main() {
 	// Configuration
-	sqliteDBPath := "your_database.sqlite" // Replace with your SQLite file path
-	outputDir := "parquet_output"          // Output directory for Parquet files
-	tableName := "your_table"              // Replace with your table name
-	partitionCol := "date_column"          // Replace with partitioning column or "" for no partitioning
-	chunkSize := 100000                    // Rows per chunk
+	sqliteDBPath := "dataFiles/doner0000.sqlite" // Replace with your SQLite file path
+	outputDir := "dataFiles/parquet_output"      // Output directory for Parquet files
+	tableName := "tbm_rings"                     // Replace with your table name
+	partitionCol := ""                           // Replace with partitioning column or "" for no partitioning
+	chunkSize := 100000                          // Rows per chunk
 
 	// Create output directory
 	if err := os.MkdirAll(outputDir, 0755); err != nil {
@@ -47,6 +45,8 @@ func main() {
 		log.Fatalf("Failed to get row count: %v", err)
 	}
 	fmt.Printf("Total rows to process: %d\n", totalRows)
+
+	//return
 
 	// Query rows in chunks
 	query := fmt.Sprintf("SELECT * FROM %s", tableName)
@@ -84,15 +84,15 @@ func main() {
 		// Populate Row struct (example mapping, adjust as needed)
 		for i, col := range columns {
 			switch col {
-			case "id":
+			case "rowid":
 				if v, ok := values[i].(int64); ok {
 					row.ID = v
 				}
-			case "date_column":
+			case "date":
 				if v, ok := values[i].(string); ok {
 					row.DateColumn = v
 				}
-			case "value":
+			case "chainage":
 				if v, ok := values[i].(float64); ok {
 					row.Value = v
 				}
